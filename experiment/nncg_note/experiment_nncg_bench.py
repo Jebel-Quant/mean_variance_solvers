@@ -9,8 +9,11 @@ instantiating the rows of the complexity table (Table 1):
   * Active set + direct solve  -- Algorithm 1, dense inner solve
   * Active set + CG            -- Algorithm 1, matrix-free CG inner solve
 
-Every solver is checked against the known planted optimum x*, so accuracy is
-compared on equal footing rather than by tuning tolerances.
+Every solver is checked against the known planted optimum x*. Tolerances are
+matched to the standard-problem benchmark (experiment_nncg_std_common): CG to a
+relative residual of 1e-14, the active-set exchange test to 1e-12 max|b|,
+Clarabel to 1e-10 (gap and feasibility); Lawson--Hanson stops on its exact
+KKT test. All solvers run with single-threaded BLAS.
 
 Usage:
     uv run python -m nncg_note.experiment_nncg_bench   # from the experiment/ directory
@@ -23,12 +26,17 @@ Outputs (files):
 Unlike experiment_nncg.py (NumPy only), this script depends on SciPy and
 Clarabel; the paper's own study remains reproducible without them.
 
-Hardware/software recorded when the paper's numbers were generated:
-Apple M4 Pro, Python 3.13, NumPy 2.x, SciPy 1.x, Clarabel 0.x (see uv lock).
+Software: Python 3.13 and the versions in the uv lock file.
 """
 
 
 from __future__ import annotations
+
+import os
+
+for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+             "VECLIB_MAXIMUM_THREADS"):
+    os.environ[_var] = "1"  # single-threaded BLAS for every solver (set before NumPy)
 
 import time
 from pathlib import Path
@@ -43,7 +51,7 @@ from scipy.optimize import nnls as scipy_nnls
 from cvx.linalg import DenseOperator
 from common.util.runner import SMOKE, output_dirs
 
-from nncg import CG, ActiveSetSolver, Exact
+from nncg import CG, ActiveSetConfig, ActiveSetSolver, Exact, KrylovConfig
 from nncg_note.problems import make_problem, shaw
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root
@@ -62,6 +70,10 @@ mpl.rcParams.update(
     }
 )
 
+
+CG_TOL = 1e-14         # relative residual of the CG inner solve
+EXCHANGE_TOL = 1e-12   # times max|b|: sign test of the active-set exchange
+CLARABEL_TOL = 1e-10   # duality gap and feasibility
 
 # ---------------------------------------------------------------------------
 # Solver wrappers: each takes (A, b) and returns x
@@ -88,20 +100,28 @@ def run_clarabel(A, b):
     Ac = -sp.identity(n, format="csc")
     settings = clarabel.DefaultSettings()
     settings.verbose = False
+    settings.tol_gap_abs = settings.tol_gap_rel = settings.tol_feas = CLARABEL_TOL
+    settings.max_iter = 500
     solver = clarabel.DefaultSolver(P, -b, Ac, np.zeros(n),
                                     [clarabel.NonnegativeConeT(n)], settings)
     sol = solver.solve()
     return np.asarray(sol.x)
 
 
+def _config(b):
+    """Exchange tolerance of Algorithm 1, relative to the data."""
+    return ActiveSetConfig(tol=EXCHANGE_TOL * float(np.max(np.abs(b))))
+
+
 def run_as_direct(A, b):
     """Algorithm 1 with a dense direct inner solve."""
-    return ActiveSetSolver(Exact()).solve(DenseOperator(A), b).x
+    return ActiveSetSolver(Exact(), _config(b)).solve(DenseOperator(A), b).x
 
 
 def run_as_cg(A, b):
     """Algorithm 1 with the matrix-free CG inner solve (the paper's method)."""
-    return ActiveSetSolver(CG()).solve(DenseOperator(A), b).x
+    inner = CG(KrylovConfig(tol=CG_TOL, maxit=100 * len(b)))
+    return ActiveSetSolver(inner, _config(b)).solve(DenseOperator(A), b).x
 
 
 METHODS = [
@@ -115,11 +135,11 @@ SKIP_AFTER_SECONDS = 60.0  # drop a method from larger sizes once it exceeds thi
 
 
 def bench(A, b, x_star, fn):
-    """Run one solver once; return (seconds, max abs error vs planted optimum)."""
+    """Run one solver once; return (seconds, relative max error vs planted optimum)."""
     t0 = time.perf_counter()
     x = fn(A, b)
     dt = time.perf_counter() - t0
-    return dt, float(np.max(np.abs(x - x_star)))
+    return dt, float(np.max(np.abs(x - x_star)) / np.max(np.abs(x_star)))
 
 
 # ---------------------------------------------------------------------------
@@ -274,7 +294,7 @@ with open(TABLES / "nncg_bench.tex", "w") as fh:
     fh.write(" & \\multicolumn{3}{c}{Time (s), $n = 500$} & \\\\\n")
     fh.write("\\cmidrule(lr){2-4}\n")
     fh.write("Method & $\\kappa = 10^2$ & $\\kappa = 10^4$ & $\\kappa = 10^6$ & "
-             "$\\max\\lVert x - x^\\star\\rVert_\\infty$ \\\\\n\\midrule\n")
+             "rel.\\ error \\\\\n\\midrule\n")
     for name, *_ in METHODS:
         cells = " & ".join(f"{t:.3f}" for t in ktimes[name])
         fh.write(f"{name} & {cells} & {sci(max(errs[name], kerrs[name]))} \\\\\n")
@@ -301,11 +321,27 @@ with open(TABLES / "nncg_bench_defs.tex", "w") as fh:
     t_asd = times["Active set $+$ direct"][i_last]
     t_ascg = times["Active set $+$ CG"][i_last]
     fh.write(f"\\newcommand{{\\nncgBenchLHvsASD}}"
-             f"{{{times['Lawson--Hanson (SciPy)'][i_last] / t_asd:.0f}}}\n")
+             f"{{{times['Lawson--Hanson (SciPy)'][i_last] / t_asd:.1f}}}\n")
     fh.write(f"\\newcommand{{\\nncgBenchIPvsASD}}"
-             f"{{{times['Interior point (Clarabel)'][i_last] / t_asd:.0f}}}\n")
+             f"{{{times['Interior point (Clarabel)'][i_last] / t_asd:.1f}}}\n")
     fh.write(f"\\newcommand{{\\nncgBenchLHvsASCG}}"
              f"{{{times['Lawson--Hanson (SciPy)'][i_last] / t_ascg:.0f}}}\n")
+    # accuracy of every method (relative to ||x*||), over both sweeps
+    for key, name in [("LH", "Lawson--Hanson (SciPy)"), ("IP", "Interior point (Clarabel)"),
+                      ("ASD", "Active set $+$ direct"), ("ASCG", "Active set $+$ CG")]:
+        fh.write(f"\\newcommand{{\\nncgBenchErr{key}}}"
+                 f"{{{sci(max(errs[name], kerrs[name])).strip('$')}}}\n")
+        fh.write(f"\\newcommand{{\\nncgBench{key}Low}}{{{ktimes[name][0]:.3f}}}\n")
+        fh.write(f"\\newcommand{{\\nncgBench{key}High}}{{{ktimes[name][-1]:.3f}}}\n")
+    worst = max(max(errs[name], kerrs[name]) for name, *_ in METHODS)
+    fh.write(f"\\newcommand{{\\nncgBenchErrAll}}{{{sci(worst).strip('$')}}}\n")
+    # smallest n from which the direct active set is fastest at every larger n
+    asd_fastest = [np.isfinite(times["Active set $+$ direct"][i])
+                   and all(times["Active set $+$ direct"][i] <= times[name][i]
+                           for name, *_ in METHODS if np.isfinite(times[name][i]))
+                   for i in range(len(NS))]
+    start = next((NS[i] for i in range(len(NS)) if all(asd_fastest[i:])), None)
+    fh.write(f"\\newcommand{{\\nncgBenchASDFromN}}{{{start if start else '--'}}}\n")
     # shaw ill-posed problem: speedup over Lawson-Hanson at the largest size
     shaw_nmax = SHAW_NS[-1]
     fh.write(f"\\newcommand{{\\nncgBenchShawN}}{{{shaw_nmax}}}\n")

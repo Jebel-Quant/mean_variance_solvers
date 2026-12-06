@@ -73,6 +73,28 @@ SCRIPTS = {
         "graphs/nncg_hyperspectral_urban.pdf",
         "tables/nncg_hyperspectral_urban_defs.tex",
     ],
+    "nncg_note.experiment_nncg_certify_std": [
+        "tables/nncg_certify_std.csv",
+        "tables/nncg_certify_std.tex",
+        "tables/nncg_certify_std_defs.tex",
+    ],
+    "nncg_note.experiment_nncg_pde_amg": [
+        "tables/nncg_pde_amg.csv",
+        "tables/nncg_pde_amg.tex",
+        "tables/nncg_pde_amg3d.csv",
+        "tables/nncg_pde_amg3d.tex",
+        "tables/nncg_pde_amg_defs.tex",
+    ],
+    "nncg_note.experiment_nncg_std_nnls": [
+        "graphs/nncg_std_nnls_profile.pdf",
+        "tables/nncg_std_nnls.tex",
+        "tables/nncg_std_nnls_defs.tex",
+    ],
+    "nncg_note.experiment_nncg_std_pde": [
+        "graphs/nncg_std_pde_profile.pdf",
+        "tables/nncg_std_pde.tex",
+        "tables/nncg_std_pde_defs.tex",
+    ],
     # companion "Goldfarb/Idnani Revisited" paper
     # (quadprog_note package over cvx-quadprog)
     "quadprog_note.experiment_qp_identities": [
