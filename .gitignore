@@ -31,3 +31,6 @@ htmlcov/
 
 # book build output
 book/
+
+# experiment driver logs and smoke outputs (experiment_nncg_all.py)
+experiment/logs/

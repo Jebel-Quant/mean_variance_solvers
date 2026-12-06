@@ -88,7 +88,7 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
-from cvx.linalg import GramOperator
+from nncg_note.operators import FastGramOperator as GramOperator  # np.take slicing, see operators.py
 from common.util.runner import SMOKE, output_dirs
 
 from nncg_note.experiment_nncg_hyperspectral import (

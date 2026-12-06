@@ -22,11 +22,9 @@ dependencies = [
     "pandas",
     "pyarrow",
     "scikit-learn",
-    # solver stack: nncg (method under study) + baselines.py comparison solvers
-    # Pinned to a commit rather than a release: GlobalNystrom (used by
-    # experiment_nncg_precond.py) landed on main after the v0.5.0 tag was cut.
-    # Swap this back to a plain version pin once a release includes it.
-    "nncg",
+    # solver stack: nncg (method under study) + baselines.py comparison solvers.
+    # Exact pin: the published tables were generated with this release.
+    "nncg==0.6.0",
     "cvx-linalg",
     "clarabel",
     "osqp",
@@ -50,13 +48,12 @@ dependencies = [
     "polars-yahoo>=0.2.0",
     "lxml",
     "requests",
+    # algebraic multigrid preconditioner of the PDE inner solves (experiment_nncg_pde_amg.py)
+    "pyamg>=5.4.1",
 ]
 
 [tool.uv]
 package = false
-
-[tool.uv.sources]
-nncg = { git = "https://github.com/Jebel-Quant/nncg", rev = "52346e12b4ec9f18f4ad497827867bbbaefccec9" }
 
 [dependency-groups]
 dev = ["pytest", "pytest-cov"]

@@ -27,6 +27,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import time
+
 import numpy as np
 
 
@@ -55,7 +57,8 @@ def power_iteration_lambda_max(matvec, n, iters=100, seed=0):
     return lam
 
 
-def mprgp(matvec, b, n, lam_max=None, tol=1e-8, maxit=100000, gamma=1.0, x0=None):
+def mprgp(matvec, b, n, lam_max=None, tol=1e-8, maxit=100000, gamma=1.0, x0=None,
+          time_limit=None):
     """MPRGP for ``min_{x>=0} 1/2 x^T A x - b^T x`` with ``A`` given by ``matvec``.
 
     Args:
@@ -69,6 +72,8 @@ def mprgp(matvec, b, n, lam_max=None, tol=1e-8, maxit=100000, gamma=1.0, x0=None
         maxit: iteration cap.
         gamma: proportioning constant ``Gamma > 0`` (Dostal's ``Gamma``).
         x0: feasible starting point (default ``0``).
+        time_limit: optional wall-clock limit in seconds; when it is hit the
+            current iterate is returned with ``converged=False``.
 
     Returns:
         A :class:`BcqpResult`; ``iters`` counts outer MPRGP iterations.
@@ -91,11 +96,14 @@ def mprgp(matvec, b, n, lam_max=None, tol=1e-8, maxit=100000, gamma=1.0, x0=None
     p = phi.copy()
     stop = tol * max(np.linalg.norm(b), 1.0)
 
+    deadline = np.inf if time_limit is None else time.perf_counter() + time_limit
     it = 0
     while it < maxit:
         beta = chopped_grad(x, g)
         if np.linalg.norm(phi + beta) <= stop:
             return BcqpResult(x=x, iters=it, converged=True)
+        if time.perf_counter() > deadline:
+            break
         it += 1
 
         # reduced free gradient phi_tilde_i = min(phi_i, x_i / abar) on the free set

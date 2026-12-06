@@ -10,7 +10,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help venv data figures test test-fast clean
+.PHONY: help venv data figures nncg-all nncg-all-smoke test test-fast clean
 
 help:  ## Show this overview of available commands
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) \
@@ -37,17 +37,29 @@ figures:  ## Regenerate every graph and table for every paper
 	uv run python -m rmt.experiment_rmt
 	uv run python -m nncg_note.experiment_nncg
 	uv run python -m nncg_note.experiment_nncg_certificate
+	uv run python -m nncg_note.experiment_nncg_certify_std
 	uv run python -m nncg_note.experiment_nncg_precond
 	uv run python -m nncg_note.experiment_nncg_frontier
 	uv run python -m nncg_note.experiment_nncg_bench
 	uv run python -m nncg_note.experiment_nncg_regu
 	uv run python -m nncg_note.experiment_nncg_deblur
+	uv run python -m nncg_note.experiment_nncg_hyperspectral
 	uv run python -m nncg_note.experiment_nncg_hyperspectral_library
+	uv run python -m nncg_note.experiment_nncg_hyperspectral_urban
+	uv run python -m nncg_note.experiment_nncg_std_nnls
+	uv run python -m nncg_note.experiment_nncg_std_pde
 	uv run python -m quadprog_note.experiment_qp_identities
 	uv run python -m quadprog_note.experiment_qp_pdas
 	uv run python -m quadprog_note.experiment_qp_sweep
 	uv run python -m quadprog_note.experiment_qp_compare
 	uv run python -m quadprog_note.experiment_qp_portfolio
+
+nncg-all:  ## NNCG paper: every experiment in one go, single-threaded (hours; JOBS=4, COPY_TO=dir)
+	uv run python -m nncg_note.experiment_nncg_all --jobs $(or $(JOBS),4) \
+		$(if $(COPY_TO),--copy-to $(COPY_TO))
+
+nncg-all-smoke:  ## NNCG paper: dry run of nncg-all at smoke size (minutes)
+	uv run python -m nncg_note.experiment_nncg_all --smoke --jobs $(or $(JOBS),4)
 
 clean:  ## Remove the persistent virtual environment
 	rm -rf .venv uv.lock
