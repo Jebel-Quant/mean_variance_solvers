@@ -49,12 +49,31 @@ How the driver runs the experiments:
 driver stops if a file is missing:
 - `--fetch` downloads the three mirrored files (the USGS library and the Urban
   scene with its library).
-- The Cuprite cube (`data/cuprite.mat`, 512 × 614 pixels, 188 bands) has to be
-  supplied by hand.
+- The Cuprite cube (`data/cuprite.mat`) is not mirrored and has to be supplied
+  by hand. See below.
 
-**Versions.** `pyproject.toml` pins the release of
-[`nncg`](https://github.com/Jebel-Quant/nncg) that generated the published
-tables, and `uv.lock` pins everything else.
+**The Cuprite cube.**
+- *Source.* AVIRIS flight `f970619t01p02_r02` over Cuprite, Nevada
+  (19 June 1997), from NASA/JPL's free AVIRIS data,
+  <https://aviris.jpl.nasa.gov/data/free_data.html>. The published tables use
+  the whole 512 × 614 pixel scene (314,368 pixels).
+- *Bands: supply all 224.* The scripts drop the water-absorption and low-SNR
+  bands themselves (1–2, 104–113, 148–167 and 221–224, `BAD_BANDS_1INDEXED` in
+  `nncg_note/experiment_nncg_hyperspectral.py`), which leaves the 188 bands
+  the tables report. They apply the same cut to the USGS library. A cube that
+  has already been reduced to 188 bands gets cut a second time, down to 156,
+  and the library experiment then stops with a band-count mismatch.
+- *Format.* A `.mat` file (or `.npy`) holding the cube as a 3-D array, in any
+  orientation. The loader takes the largest 3-D array in the file and finds
+  the band axis by its length.
+- *Not yet recorded:* the exact file behind the published tables, and its
+  SHA-256. A cube converted from the raw scene is not guaranteed to match it
+  byte for byte.
+
+**Versions.** `pyproject.toml` pins `nncg==0.6.0` and `uv.lock` pins
+everything else. The published tables predate that pin: they were generated
+with `nncg` 0.5.0 (see `tables/nncg_machine.txt`) and have not yet been
+regenerated with 0.6.0.
 
 ## Tests
 
