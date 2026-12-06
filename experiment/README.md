@@ -70,10 +70,10 @@ driver stops if a file is missing:
   SHA-256. A cube converted from the raw scene is not guaranteed to match it
   byte for byte.
 
-**Versions.** `pyproject.toml` pins `nncg==0.6.0` and `uv.lock` pins
+**Versions.** `pyproject.toml` pins `nncg==0.6.1` and `uv.lock` pins
 everything else. The published tables predate that pin: they were generated
 with `nncg` 0.5.0 (see `tables/nncg_machine.txt`) and have not yet been
-regenerated with 0.6.0.
+regenerated with 0.6.1.
 
 ## Tests
 
