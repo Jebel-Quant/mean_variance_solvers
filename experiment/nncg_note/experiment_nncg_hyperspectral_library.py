@@ -43,14 +43,17 @@ matrix even with the ridge added; Clarabel and FISTA need an explicit dense
 matrix regardless, so they receive M.T @ M + ridge * I directly.
 
 On the real Cuprite scene against the real USGS library, every pixel's
-solution has support size 1 (one active library member), regardless of
-ridge -- checked over --ridge-frac from 1e-3 to 1e-6 with no change. This
-is not a regularisation artefact: the winning library column typically
-matches the pixel spectrum at ~0.996 cosine correlation already, so the QP
-has no incentive to blend it with anything else. With 498 mostly-distinct
-mineral signatures (a modest ~51 near-duplicate pairs out of ~124,000), a
-generic Cuprite pixel is well explained by one dominant match -- a real
-property of this scene/library pair, not a mixture-unmixing showcase. The
+solution has support size 1 (one active library member). Two diagnostics
+check that this is a property of the scene/library pair and not of the
+ridge, and both are computed here rather than quoted:
+
+* a ridge sweep re-solves the sample (warm-started) at every ridge fraction
+  in RIDGE_SWEEP (1e-6 to 1e-3) and counts the pixels whose support is the
+  same at every ridge, and the largest support seen;
+* the cosine similarity between each pixel spectrum and its winning library
+  signature (the largest abundance), reported as median and minimum. A
+  cosine close to 1 means the QP has no incentive to blend that signature
+  with anything else. The
 timing comparison below (NNCG vs Clarabel vs FISTA) is unaffected by this --
 all three solve the identical QP -- but the recovered abundances themselves
 are effectively 1-nearest-library-neighbour assignments here, not sparse
@@ -119,6 +122,23 @@ mpl.rcParams.update(
 
 N_SIG_SYNTHETIC = 498  # match the real library's signature count
 N_RAW_BANDS = 224
+RIDGE_SWEEP = (1e-6, 1e-5, 1e-4, 1e-3)  # ridge fractions of the support-stability check
+SUPPORT_TOL = 1e-6  # abundance above which a library member counts as active
+
+
+def winning_cosine(Y, M, X):
+    """Cosine similarity between each pixel spectrum and its winning library signature.
+
+    Y is (bands, pixels), M is (bands, n_sig) and X is (n_sig, pixels); the
+    winner of pixel j is the library column with the largest abundance X[:, j].
+    """
+    W = M[:, np.argmax(X, axis=0)]
+    return np.sum(Y * W, axis=0) / (np.linalg.norm(Y, axis=0) * np.linalg.norm(W, axis=0))
+
+
+def latex_power(v):
+    """``10^{-6}`` for 1e-6 (math mode is left to the paper)."""
+    return f"10^{{{int(round(np.log10(v)))}}}"
 
 
 def load_library(path):
@@ -166,10 +186,8 @@ def main():
                      help="ridge added to A = M'M, as a fraction of A's largest eigenvalue; "
                           "needed because n (library size) typically exceeds the band count, "
                           "making the un-ridged A only positive semi-definite. On the real "
-                          "Cuprite scene/USGS library pair, support size is ~1 regardless of "
-                          "this value over 1e-3..1e-6 (see module docstring) -- kept small "
-                          "here since it isn't buying anything, not because a larger value "
-                          "was observed to hurt")
+                          "Cuprite scene/USGS library pair the support does not depend on "
+                          "this value; the ridge sweep (RIDGE_SWEEP) checks this on every run")
     ap.add_argument("--fista-tol", type=float, default=1e-6)
     ap.add_argument("--seed", type=int, default=0)
     args = ap.parse_args()
@@ -250,7 +268,23 @@ def main():
     speedup_outer = float(outer_cold.sum() / max(outer_warm.sum(), 1))
     speedup_wall = float(t_clarabel / max(t_warm, 1e-9))
     speedup_fista = float(t_fista / max(t_warm, 1e-9))
-    support_size = np.sum(X_warm > 1e-6, axis=0)  # active (nonzero-abundance) library members per pixel
+    support_size = np.sum(X_warm > SUPPORT_TOL, axis=0)  # active (nonzero-abundance) library members per pixel
+
+    # Support stability over the ridge: re-solve the sample at every ridge of
+    # the sweep and compare the active sets pixel by pixel.
+    supports = []
+    for frac in RIDGE_SWEEP:
+        X_r, *_ = unmix_image(Bpix, GramOperator(M, ridge=frac * lambda_max), Bmat, c, local_order,
+                              warm_start=True, label=f"ridge {frac:.0e}")
+        supports.append(X_r > SUPPORT_TOL)
+    supports = np.stack(supports)  # (n_ridges, n_sig, n_sample)
+    ridge_same = int(np.sum(np.all(supports == supports[0], axis=(0, 1))))
+    ridge_support_max = int(supports.sum(axis=1).max())
+    print(f"Ridge sweep {RIDGE_SWEEP[0]:.0e}..{RIDGE_SWEEP[-1]:.0e}: support unchanged in "
+          f"{ridge_same} of {n_sample} pixels, largest support {ridge_support_max}")
+
+    cosine = winning_cosine(Y[:, order], M, X_warm)
+    print(f"Cosine of pixel and winning signature: median {np.median(cosine):.3f}, min {cosine.min():.3f}")
 
     # -----------------------------------------------------------------------
     # Figure: outer-iteration histogram (clipped, with outliers reported
@@ -300,6 +334,12 @@ def main():
         fh.write(f"\\newcommand{{\\nncgHsLibFistaItersMax}}{{{int(fista_iters.max())}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSupportMean}}{{{support_size.mean():.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSupportMax}}{{{int(support_size.max())}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibRidgeLo}}{{{latex_power(RIDGE_SWEEP[0])}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibRidgeHi}}{{{latex_power(RIDGE_SWEEP[-1])}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibRidgeSame}}{{{ridge_same}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibRidgeSupportMax}}{{{ridge_support_max}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibCosineMed}}{{{np.median(cosine):.3f}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibCosineMin}}{{{cosine.min():.3f}}}\n")
     print(f"Saved {TABLES / 'nncg_hyperspectral_library_defs.tex'}")
     print("\nDone.")
 

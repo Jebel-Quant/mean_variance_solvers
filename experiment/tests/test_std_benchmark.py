@@ -292,3 +292,14 @@ def test_fast_gram_operator_gives_the_same_active_set_run():
     r1 = ActiveSetSolver(CG()).solve(GramOperator(m, beta), b)
     r2 = ActiveSetSolver(CG()).solve(FastGramOperator(m, beta), b)
     assert r1.outer == r2.outer and np.allclose(r1.x, r2.x, atol=1e-12)
+
+
+def test_winning_cosine_picks_largest_abundance():
+    """The cosine is taken against the library column with the largest abundance."""
+    from nncg_note.experiment_nncg_hyperspectral_library import latex_power, winning_cosine
+
+    M = np.array([[1.0, 0.0], [0.0, 1.0], [0.0, 0.0]])
+    Y = np.array([[2.0, 1.0], [0.0, 1.0], [0.0, 0.0]])
+    X = np.array([[0.9, 0.0], [0.1, 1.0]])  # pixel 0 -> column 0, pixel 1 -> column 1
+    assert np.allclose(winning_cosine(Y, M, X), [1.0, 1.0 / np.sqrt(2.0)])
+    assert latex_power(1e-6) == "10^{-6}"
