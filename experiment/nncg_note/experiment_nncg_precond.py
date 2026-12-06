@@ -46,6 +46,7 @@ from common.util.runner import SMOKE, output_dirs
 from pathlib import Path
 
 from nncg import ActiveSetConfig, ActiveSetSolver, CG, GlobalNystrom, Jacobi, Nystrom, NystromConfig
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -191,7 +192,7 @@ def main():
         fh.write(f"\\newcommand{{\\nncgPrecondFinalSpeedup}}{{{final_speedup:.2f}}}\n")
         fh.write(f"\\newcommand{{\\nncgPrecondNystromFinalMs}}{{{nystrom_cum[-1]:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgPrecondGlobalFinalMs}}{{{global_cum[-1]:.1f}}}\n")
-        fh.write(f"\\newcommand{{\\nncgPrecondMaxError}}{{{max_disagreement:.1e}}}\n")
+        fh.write(f"\\newcommand{{\\nncgPrecondMaxError}}{{{tex_sci(max_disagreement, 1)}}}\n")
     print(f"Saved {TABLES / 'nncg_precond_defs.tex'}")
     print("\nDone.")
 

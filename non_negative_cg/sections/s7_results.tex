@@ -303,7 +303,7 @@ from \nncgFrontHeldMax{} names toward \nncgFrontHeldMin{}, so adjacent frontier 
 most of their support. Warm-starting each solve from the previous $\gamma$'s $(\mathcal{F}, x)$
 pair cuts the mean outer count from \nncgWarmColdOuter{} to \nncgWarmOuter{} and the total CG
 inner count by a factor of \nncgWarmInnerX{} (Figure~\ref{fig:nncg_frontier}), a
-\nncgWarmX{}$\times$ wall-clock speedup at an identical optimum (max deviation \nncgWarmErr{}).
+\nncgWarmX{}$\times$ wall-clock speedup at an identical optimum (max deviation $\nncgWarmErr{}$).
 The support-stable case of Proposition~\ref{prop:warm} is confirmed on live data: of the
 \nncgWarmStableTot{} steps, \nncgWarmStable{} leave the optimal support unchanged, and
 \emph{every one} is solved in a single warm-started outer step. The gain is a property of the

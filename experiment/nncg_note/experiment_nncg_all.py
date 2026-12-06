@@ -56,6 +56,8 @@ from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
 
+from nncg_note.texfmt import blas_version
+
 HERE = Path(__file__).resolve().parents[1]          # experiment/
 DATA = HERE / "data"
 
@@ -269,7 +271,7 @@ def machine_report(tables):
         pretty = {"openblas": "OpenBLAS", "scipy-openblas": "OpenBLAS", "mkl": "Intel MKL",
                   "accelerate": "Apple Accelerate", "blis": "BLIS"}
         name = pretty.get(str(lib["internal_api"]).lower(), lib["internal_api"])
-        version = "" if name == "Apple Accelerate" else (lib["version"] or "")
+        version = "" if name == "Apple Accelerate" else blas_version(name, lib["version"])
         blas_tex = f"{name} {version}".strip()
     except (ValueError, IndexError, KeyError, TypeError):
         blas_tex = "unknown"

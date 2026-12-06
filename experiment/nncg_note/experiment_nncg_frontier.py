@@ -55,6 +55,7 @@ from cvx.linalg import DenseOperator, SymmetricOperator
 from common.util.runner import SMOKE, output_dirs
 
 from nncg import CG, ActiveSetConfig, ActiveSetSolver, Exact, KrylovConfig
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (data, graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -333,7 +334,7 @@ with open(TABLES / "nncg_frontier_defs.tex", "w") as fh:
     fh.write(f"\\newcommand{{\\nncgWarmOneStep}}{{{agg['one_step']}}}\n")
     fh.write(f"\\newcommand{{\\nncgWarmX}}{{{agg['cold_t'] / agg['warm_t']:.0f}}}\n")
     fh.write(f"\\newcommand{{\\nncgWarmInnerX}}{{{agg['cold_inner'] / max(agg['warm_inner'], 1):.1f}}}\n")
-    fh.write(f"\\newcommand{{\\nncgWarmErr}}{{{max(agg['max_diff'], mf_vs_dense):.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgWarmErr}}{{{tex_sci(max(agg['max_diff'], mf_vs_dense))}}}\n")
     fh.write(f"\\newcommand{{\\nncgFrontMaxN}}{{{big['n']}}}\n")
     fh.write(f"\\newcommand{{\\nncgFrontMaxGB}}{{{big['gb']:.1f}}}\n")
     fh.write(f"\\newcommand{{\\nncgFrontMaxX}}{{{big['speedup']:.0f}}}\n")

@@ -62,6 +62,7 @@ from nncg_note.experiment_nncg_hyperspectral import (
     snake_order,
     unmix_image,
 )
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (data, graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -274,7 +275,7 @@ def main():
         fh.write(f"\\newcommand{{\\nncgHsUrbFracSingle}}{{{frac_single * 100:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsUrbSpeedupOuter}}{{{speedup_outer:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsUrbSpeedupWall}}{{{speedup_wall:.1f}}}\n")
-        fh.write(f"\\newcommand{{\\nncgHsUrbAgree}}{{{agree:.0e}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsUrbAgree}}{{{tex_sci(agree)}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsUrbSpeedupFista}}{{{speedup_fista:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsUrbFistaIters}}{{{int(round(fista_iters.mean()))}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsUrbFistaItersMax}}{{{int(fista_iters.max())}}}\n")

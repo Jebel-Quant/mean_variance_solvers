@@ -102,6 +102,7 @@ from nncg_note.experiment_nncg_hyperspectral import (
     snake_order,
     unmix_image,
 )
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (data, graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -322,13 +323,15 @@ def main():
         fh.write(f"\\newcommand{{\\nncgHsLibBands}}{{{m}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSignatures}}{{{n_sig}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibRank}}{{{rank_A}}}\n")
-        fh.write(f"\\newcommand{{\\nncgHsLibRidgeFrac}}{{{args.ridge_frac:.0e}}}\n")
+        # 10^{-6} rather than 1\cdot 10^{-6}, as the ridge sweep is written
+        ridge_tex = tex_sci(args.ridge_frac).removeprefix("1\\cdot ")
+        fh.write(f"\\newcommand{{\\nncgHsLibRidgeFrac}}{{{ridge_tex}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibOuterCold}}{{{int(outer_cold.sum())}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibOuterWarm}}{{{int(outer_warm.sum())}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibFracSingle}}{{{frac_single * 100:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSpeedupOuter}}{{{speedup_outer:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSpeedupWall}}{{{speedup_wall:.1f}}}\n")
-        fh.write(f"\\newcommand{{\\nncgHsLibAgree}}{{{agree:.0e}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsLibAgree}}{{{tex_sci(agree)}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibSpeedupFista}}{{{speedup_fista:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibFistaIters}}{{{int(round(fista_iters.mean()))}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsLibFistaItersMax}}{{{int(fista_iters.max())}}}\n")

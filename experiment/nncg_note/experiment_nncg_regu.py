@@ -40,6 +40,7 @@ from common.util.runner import output_dirs
 
 from nncg import CG, ActiveSetConfig, ActiveSetSolver, KrylovConfig, kkt_violation
 from nncg_note.problems import phillips, shaw
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root
 _, TABLES = output_dirs(HERE)
@@ -186,14 +187,14 @@ with open(TABLES / "nncg_regu_defs.tex", "w") as fh:
     fh.write(f"\\newcommand{{\\nncgReguOuter}}{{{star[3]}}}\n")
     fh.write(f"\\newcommand{{\\nncgReguActive}}{{{star[5]}}}\n")
     fh.write(f"\\newcommand{{\\nncgReguSupp}}{{{N - star[5]}}}\n")
-    fh.write(f"\\newcommand{{\\nncgReguKKT}}{{{star[6]:.0e}}}\n")
-    fh.write(f"\\newcommand{{\\nncgReguErrLH}}{{{star[8]:.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgReguKKT}}{{{tex_sci(star[6])}}}\n")
+    fh.write(f"\\newcommand{{\\nncgReguErrLH}}{{{tex_sci(star[8])}}}\n")
     # phillips: recovery of a known non-negative signal + structured active set
     fh.write(f"\\newcommand{{\\nncgPhilN}}{{{PHIL_N}}}\n")
     fh.write(f"\\newcommand{{\\nncgPhilActive}}{{{phil_active}}}\n")
     fh.write(f"\\newcommand{{\\nncgPhilTrueZeros}}{{{phil_truezeros}}}\n")
-    fh.write(f"\\newcommand{{\\nncgPhilRecov}}{{{phil_recov:.0e}}}\n")
-    fh.write(f"\\newcommand{{\\nncgPhilErrLH}}{{{phil_err_lh:.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgPhilRecov}}{{{tex_sci(phil_recov)}}}\n")
+    fh.write(f"\\newcommand{{\\nncgPhilErrLH}}{{{tex_sci(phil_err_lh)}}}\n")
     fh.write(f"\\newcommand{{\\nncgPhilOuter}}{{{resp.outer}}}\n")
 print(f"Saved {TABLES / 'nncg_regu_defs.tex'}")
 print("\nDone.")
