@@ -92,6 +92,7 @@ from cvx.linalg import DenseOperator
 from common.util.runner import SMOKE, output_dirs
 
 from nncg import CG, ActiveSetConfig, ActiveSetSolver
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (data, graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -541,13 +542,13 @@ def main():
         fh.write(f"\\newcommand{{\\nncgHsFracSingle}}{{{frac_single * 100:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsSpeedupOuter}}{{{speedup_outer:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsSpeedupWall}}{{{speedup_wall:.1f}}}\n")
-        fh.write(f"\\newcommand{{\\nncgHsAgree}}{{{agree:.0e}}}\n")
+        fh.write(f"\\newcommand{{\\nncgHsAgree}}{{{tex_sci(agree)}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsSpeedupFista}}{{{speedup_fista:.1f}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsFistaIters}}{{{int(round(fista_iters.mean()))}}}\n")
         fh.write(f"\\newcommand{{\\nncgHsFistaItersMax}}{{{int(fista_iters.max())}}}\n")
         if abund_rmse is not None:
-            fh.write(f"\\newcommand{{\\nncgHsAbundRmse}}{{{abund_rmse:.2e}}}\n")
-            fh.write(f"\\newcommand{{\\nncgHsAbundMae}}{{{abund_mae:.2e}}}\n")
+            fh.write(f"\\newcommand{{\\nncgHsAbundRmse}}{{{tex_sci(abund_rmse, 2)}}}\n")
+            fh.write(f"\\newcommand{{\\nncgHsAbundMae}}{{{tex_sci(abund_mae, 2)}}}\n")
     print(f"Saved {TABLES / 'nncg_hyperspectral_defs.tex'}")
     print("\nDone.")
 

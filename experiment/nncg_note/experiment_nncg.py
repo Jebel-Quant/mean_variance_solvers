@@ -53,6 +53,7 @@ from nncg import (
     kkt_violation,
 )
 from nncg_note.problems import make_problem
+from nncg_note.texfmt import tex_sci
 
 HERE = Path(__file__).resolve().parents[1]  # experiment/ root (graphs, tables)
 GRAPHS, TABLES = output_dirs(HERE)
@@ -602,20 +603,20 @@ with open(TABLES / "nncg_defs.tex", "w") as fh:
     fh.write(f"\\newcommand{{\\nncgPGslope}}{{{pg_slope:.2f}}}\n")
     fh.write(f"\\newcommand{{\\nncgPGrtwo}}{{{pg_r2:.3f}}}\n")
     fh.write(f"\\newcommand{{\\nncgMaxOuter}}{{{max(cg_outer):.0f}}}\n")
-    fh.write(f"\\newcommand{{\\nncgMaxErr}}{{{max_err:.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgMaxErr}}{{{tex_sci(max_err)}}}\n")
     fh.write(f"\\newcommand{{\\nncgPGratio}}{{{pg_iters[-1] / cg_pg_inner[-1]:.0f}}}\n")
     fh.write(f"\\newcommand{{\\nncgRatioSlope}}{{{ratio_slope:.2f}}}\n")
     fh.write(f"\\newcommand{{\\nncgKappaMax}}{{10^{{{int(round(np.log10(KAPPAS_PG[-1])))}}}}}\n")
-    fh.write(f"\\newcommand{{\\nncgEqErr}}{{{eq_err:.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgEqErr}}{{{tex_sci(eq_err)}}}\n")
     fh.write(f"\\newcommand{{\\nncgTrajAgree}}{{{traj_agree}}}\n")
     fh.write(f"\\newcommand{{\\nncgTrajTotal}}{{{traj_total}}}\n")
-    fh.write(f"\\newcommand{{\\nncgRankOkErr}}{{{max(r[6] for r in rd_ok):.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgRankOkErr}}{{{tex_sci(max(r[6] for r in rd_ok))}}}\n")
     _rd0 = {r[0]: r for r in rd_rows if r[1] == 0.0}
     fh.write(f"\\newcommand{{\\nncgRankConvLow}}{{{_rd0[50][2]}}}\n")   # alpha=0, k<m
     fh.write(f"\\newcommand{{\\nncgRankConvHigh}}{{{_rd0[150][2]}}}\n")  # alpha=0, k>m
     # PCG panel at the widest diagonal spread: CG pays for the scaling, PCG does not.
     _sp, _kap, _mc, _mp = pcg_rows[-1]
-    fh.write(f"\\newcommand{{\\nncgPcgKappa}}{{{_kap:.0e}}}\n")
+    fh.write(f"\\newcommand{{\\nncgPcgKappa}}{{{tex_sci(_kap)}}}\n")
     fh.write(f"\\newcommand{{\\nncgPcgCG}}{{{_mc:.0f}}}\n")
     fh.write(f"\\newcommand{{\\nncgPcgPCG}}{{{_mp:.0f}}}\n")
     fh.write(f"\\newcommand{{\\nncgPcgRatio}}{{{_mc / _mp:.0f}}}\n")
