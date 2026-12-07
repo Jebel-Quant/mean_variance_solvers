@@ -1105,7 +1105,7 @@ requires-dist = [
     { name = "daqp" },
     { name = "lxml" },
     { name = "matplotlib" },
-    { name = "nncg", specifier = "==0.6.0" },
+    { name = "nncg", specifier = "==0.6.1" },
     { name = "numpy" },
     { name = "osqp" },
     { name = "pandas" },
@@ -1135,16 +1135,16 @@ wheels = [
 
 [[package]]
 name = "nncg"
-version = "0.6.0"
+version = "0.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cvx-linalg" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/80/2b/ea18ed5e86e2cde89f8edb119a57a84e3198b8e0a5a6ceed4d256f120f09/nncg-0.6.0.tar.gz", hash = "sha256:0c1cc4c705dc4f1eea37c7dc18228803e21424b13f746e5a13585d76a532cb49", size = 241408, upload-time = "2026-12-06T09:10:31.518Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/1f/b17ed4baaf302bb990a1e73e4b2cdd7cd7617e734510970dc0cc3c09952a/nncg-0.6.1.tar.gz", hash = "sha256:9e899ea1972282d81c3f3a50dcb6ee85e38c2bbbdfcde5c57fc3bd8e83ebd28d", size = 244346, upload-time = "2026-12-06T17:36:36.367Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/bf/83/075643dc1ee8db42f095f6891688f0f9f0cf5027adf97d2ef4a0e8a99a23/nncg-0.6.0-py3-none-any.whl", hash = "sha256:1925c494fca4733a8e4ce8f38b090e5ec7e9fa3cddbdea37c5c0f260c042b9e2", size = 42791, upload-time = "2026-12-06T09:10:30.423Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/91/56f5a22a3d4bfabc35f9d070f533321143d17b1a5bb0c7f85cede20b06fb/nncg-0.6.1-py3-none-any.whl", hash = "sha256:c295432b2e396cce42c953ef6cab62cb29ee0ab0b73a73e3fbe3714ef3440ef7", size = 44114, upload-time = "2026-12-06T17:36:35.123Z" },
 ]
 
 [[package]]
