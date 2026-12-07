@@ -10,7 +10,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help venv data figures nncg-all nncg-all-smoke test test-fast clean
+.PHONY: help venv data nncg-data figures nncg-all nncg-all-smoke test test-fast clean
 
 help:  ## Show this overview of available commands
 	@grep -hE '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) \
@@ -29,6 +29,9 @@ test-fast:  ## Run only the fast unit tests, with coverage (skips the slow exper
 data:  ## Download the raw S&P 500 / FTSE 100 return data into data/
 	uv run python -m common.fetch_sp500
 	uv run python -m common.fetch_ftse100
+
+nncg-data:  ## NNCG paper: download the hyperspectral data into data/ and verify SHA-256
+	uv run python -m common.fetch_nncg_data
 
 figures:  ## Regenerate every graph and table for every paper
 	uv run python -m cg.experiment

@@ -15,9 +15,9 @@ protocol:
 
 The hyperspectral experiments silently fall back to synthetic data when a
 data file is missing, so this driver checks for the real files first and
-stops if one is absent. Three of them are mirrored online (--fetch downloads
-them into data/); the Cuprite cube (data/cuprite.mat, 512 x 614 pixels,
-188 bands) has to be supplied.
+stops if one is absent. --fetch downloads the missing ones into data/ and
+verifies their SHA-256 (common/fetch_nncg_data.py, which can also be run on
+its own).
 
 Usage (from the experiment/ directory):
     uv run python -m nncg_note.experiment_nncg_all --smoke          # dry run, minutes
@@ -32,7 +32,7 @@ Options:
                       shard is scheduled on an efficiency core.
     --smoke           shrunken sweeps, outputs in logs/nncg_all/smoke
     --only a,b        run only these experiments (names as in EXPERIMENTS)
-    --fetch           download the mirrored hyperspectral files if missing
+    --fetch           download the missing hyperspectral files (checksummed)
     --copy-to DIR     copy the paper's outputs into DIR/tables and DIR/graphs
     --print-commands  print the independent commands and exit
 
@@ -51,10 +51,11 @@ import shutil
 import subprocess
 import sys
 import time
-import urllib.request
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
+
+from common import fetch_nncg_data
 
 from nncg_note.texfmt import blas_version
 
@@ -111,19 +112,12 @@ MACHINE_OUTPUTS = ["tables/nncg_machine.txt", "tables/nncg_machine_defs.tex"]
 #: Run last: collects the outer-step counts of all experiments into one table.
 SUMMARY = ("nncg_note.experiment_nncg_outer_summary", ["tables/nncg_outer_summary.tex"])
 
-#: Data files of the real-data experiments: name -> (file, mirror URL or None).
+#: Data files of the real-data experiments (sources and checksums in
+#: common/fetch_nncg_data.py).
 DATA_FILES = {
-    "hyperspectral": [("cuprite.mat", None)],
-    "hyperspectral_library": [
-        ("cuprite.mat", None),
-        ("USGS_1995_Library.mat", "https://raw.githubusercontent.com/ricardoborsoi/"
-                                  "MUA_SparseUnmixing/master/USGS_1995_Library.mat")],
-    "hyperspectral_urban": [
-        ("Urban_R162.mat", "https://raw.githubusercontent.com/ricardoborsoi/"
-                           "MUA_SparseUnmixing/master/real_data/Urban_R162.mat"),
-        ("spectral_library_urban.mat", "https://raw.githubusercontent.com/ricardoborsoi/"
-                                       "MUA_SparseUnmixing/master/real_data/"
-                                       "spectral_library_urban.mat")],
+    "hyperspectral": ["cuprite.mat"],
+    "hyperspectral_library": ["cuprite.mat", "USGS_1995_Library.mat"],
+    "hyperspectral_urban": ["Urban_R162.mat", "spectral_library_urban.mat"],
 }
 
 
@@ -152,26 +146,18 @@ def selected(args):
 
 
 def check_data(names, fetch):
-    """Make sure the real data files exist; download mirrored ones on --fetch."""
+    """Make sure the real data files exist; download the missing ones on --fetch."""
     missing = []
     for name in names:
-        for fname, url in DATA_FILES.get(name, []):
-            path = DATA / fname
-            if path.exists():
+        for fname in DATA_FILES.get(name, []):
+            if (DATA / fname).exists() or (fetch and fetch_nncg_data.fetch(fname)):
                 continue
-            if fetch and url:
-                print(f"downloading {fname} ...", flush=True)
-                DATA.mkdir(exist_ok=True)
-                urllib.request.urlretrieve(url, path)
-            else:
-                missing.append((name, fname, url))
+            missing.append((name, fname))
     if missing:
-        lines = [f"  {fname} (needed by {name})"
-                 + (f"\n    mirror: {url}  (or rerun with --fetch)" if url else
-                    "\n    not mirrored: place the 512 x 614 x 188 Cuprite cube here")
-                 for name, fname, url in missing]
+        lines = [f"  {fname} (needed by {name})" for name, fname in missing]
         sys.exit("Missing data in data/ -- the hyperspectral scripts would silently fall "
-                 "back to synthetic data:\n" + "\n".join(lines))
+                 "back to synthetic data:\n" + "\n".join(lines)
+                 + "\nRerun with --fetch, or: uv run python -m common.fetch_nncg_data")
 
 
 def shard_commands(name, jobs):
