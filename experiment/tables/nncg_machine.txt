@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-07",
   "cpu": "AMD EPYC Processor (with IBPB)",
   "cores": 20,
   "os": "Linux-6.12.101+deb13-amd64-x86_64-with-glibc2.41",
@@ -7,7 +7,7 @@
   "blas": "[{\"internal_api\": \"openblas\", \"version\": \"0.3.31.188.0\", \"num_threads\": 1}]",
   "numpy": "2.4.6",
   "scipy": "1.17.1",
-  "nncg": "0.5.0",
+  "nncg": "0.6.1",
   "cvx-linalg": "0.9.6",
   "clarabel": "0.11.1",
   "osqp": "1.1.3",
