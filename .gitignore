@@ -34,3 +34,6 @@ book/
 
 # experiment driver logs and smoke outputs (experiment_nncg_all.py)
 experiment/logs/
+
+# downloaded hyperspectral data, not redistributed (make nncg-data)
+experiment/data/*.mat
