@@ -398,7 +398,7 @@ def solve_fista(
     return BaselineResult(x=x, iters=it, time_s=elapsed, status=status)
 
 
-def _project_simplex(v: Vector, beta: float) -> Vector:
+def project_simplex(v: Vector, beta: float) -> Vector:
     """Euclidean projection onto the scaled simplex ``{x >= 0, 1^T x = beta}``.
 
     The exact ``O(n log n)`` sort-based projection of Duchi et al. (2008,
@@ -435,7 +435,7 @@ def solve_duchi(
     (:func:`_fista`) over ``min 1/2 x^T A x - b^T x`` on the simplex
     ``{x >= 0, 1^T x = beta}`` — the ``p = 1`` all-ones normalisation, and the
     **only** equality this routine handles — with the prox being the exact
-    Duchi projection :func:`_project_simplex` instead of the orthant clip. The
+    Duchi projection :func:`project_simplex` instead of the orthant clip. The
     step is ``1/L`` (``L`` the largest eigenvalue of ``A``) and Nesterov
     momentum gives the ``O(sqrt(kappa))`` rate.
 
@@ -458,7 +458,7 @@ def solve_duchi(
         step = 1.0 / float(np.linalg.eigvalsh(mat)[-1])
 
     t0 = perf_counter()
-    x, it, status = _fista(mat, rhs, lambda v: _project_simplex(v, beta), np.full(n, beta / n), step, tol, max_iter)
+    x, it, status = _fista(mat, rhs, lambda v: project_simplex(v, beta), np.full(n, beta / n), step, tol, max_iter)
     elapsed = perf_counter() - t0
     return BaselineResult(x=x, iters=it, time_s=elapsed, status=status)
 

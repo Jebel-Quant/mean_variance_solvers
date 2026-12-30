@@ -1100,7 +1100,7 @@ dev = [
 requires-dist = [
     { name = "clarabel" },
     { name = "cvx-linalg" },
-    { name = "cvx-quadprog", specifier = ">=0.4.2" },
+    { name = "cvx-quadprog", specifier = "==0.4.2" },
     { name = "cvxpy" },
     { name = "daqp" },
     { name = "lxml" },

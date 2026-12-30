@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from common.util.runner import (
-    _fmt_time,
-    _format_benchmark_rows,
-    _format_frontier_rows,
+    fmt_time,
+    format_benchmark_rows,
+    format_frontier_rows,
     run_timed,
     write_frontier_def,
     write_table_defs,
@@ -26,9 +26,9 @@ def test_run_timed_returns_result_and_best_time():
 
 
 def test_fmt_time_bands():
-    assert _fmt_time(42.0) == "42.0"  # >= 10 -> one decimal
-    assert _fmt_time(1.2345) == "1.234"  # >= 0.1 -> three decimals
-    assert _fmt_time(0.01234) == "0.0123"  # small -> four decimals
+    assert fmt_time(42.0) == "42.0"  # >= 10 -> one decimal
+    assert fmt_time(1.2345) == "1.234"  # >= 0.1 -> three decimals
+    assert fmt_time(0.01234) == "0.0123"  # small -> four decimals
 
 
 def test_format_benchmark_rows_speedup_and_order():
@@ -36,7 +36,7 @@ def test_format_benchmark_rows_speedup_and_order():
         "ref": {"time_s": 1.0, "outer": None, "inner": 10},
         "fast": {"time_s": 0.25, "outer": 3, "inner": None},
     }
-    rows = _format_benchmark_rows(results, ref_key="ref", method_order=["fast", "ref"])
+    rows = format_benchmark_rows(results, ref_key="ref", method_order=["fast", "ref"])
     lines = rows.strip().splitlines()
     assert lines[0].startswith("fast")  # method_order respected
     assert "4.0x" in lines[0]  # 1.0 / 0.25
@@ -46,7 +46,7 @@ def test_format_benchmark_rows_speedup_and_order():
 
 def test_format_benchmark_rows_footnote_marker():
     results = {"m": {"time_s": 1.0, "outer": 1, "inner": None}}
-    rows = _format_benchmark_rows(results, ref_key="m", footnote_methods={"m"})
+    rows = format_benchmark_rows(results, ref_key="m", footnote_methods={"m"})
     assert "$^\\dagger$" in rows
 
 
@@ -55,7 +55,7 @@ def test_format_frontier_rows_warm_and_cold():
         {"label": "cold-only", "cold": 2.0, "warm": None},
         {"label": "both", "cold": 2.0, "warm": 0.5},
     ]
-    out = _format_frontier_rows(rows, n_pts=10)
+    out = format_frontier_rows(rows, n_pts=10)
     lines = out.strip().splitlines()
     assert "multicolumn" in lines[0]  # cold-only -> "--" for warm columns
     assert "multicolumn" not in lines[1]
@@ -126,5 +126,5 @@ def test_print_table(capsys):
 
 def test_format_benchmark_rows_skips_unknown_method():
     results = {"m": {"time_s": 1.0, "outer": 1, "inner": None}}
-    rows = _format_benchmark_rows(results, ref_key="m", method_order=["m", "absent"])
+    rows = format_benchmark_rows(results, ref_key="m", method_order=["m", "absent"])
     assert "m" in rows and "absent" not in rows  # unknown method is skipped

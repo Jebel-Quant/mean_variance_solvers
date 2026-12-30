@@ -58,7 +58,7 @@ def print_table(label, results, ref_key="cvxpy") -> None:
         print(f"{key:<30} {v['time_s']:>10.4f} {outer_str:>7} {inner_str:>8} {ref / v['time_s']:>9.1f}x")
 
 
-def _fmt_time(t) -> str:
+def fmt_time(t) -> str:
     """Format a wall-clock time in seconds for a LaTeX table."""
     if t >= 10:
         return f"{t:.1f}"
@@ -67,7 +67,7 @@ def _fmt_time(t) -> str:
     return f"{t:.4f}"
 
 
-def _format_benchmark_rows(results, ref_key, footnote_methods=None, method_order=None):
+def format_benchmark_rows(results, ref_key, footnote_methods=None, method_order=None):
     r"""Return formatted tabular row strings (no surrounding \\def)."""
     ref = results[ref_key]["time_s"]
     order = method_order if method_order is not None else list(results)
@@ -82,11 +82,11 @@ def _format_benchmark_rows(results, ref_key, footnote_methods=None, method_order
         iters = v.get("inner") if v.get("inner") is not None else v.get("outer")
         iters_str = str(iters) if iters is not None else "--"
         speedup = ref / v["time_s"]
-        lines.append(f"{label:<35} & {_fmt_time(v['time_s']):>8} & {iters_str:>6} & {speedup:>6.1f}x \\\\\n")
+        lines.append(f"{label:<35} & {fmt_time(v['time_s']):>8} & {iters_str:>6} & {speedup:>6.1f}x \\\\\n")
     return "".join(lines)
 
 
-def _format_frontier_rows(rows, n_pts):
+def format_frontier_rows(rows, n_pts):
     r"""Return formatted frontier sweep row strings (no surrounding \\def)."""
     lines = []
     for row in rows:
@@ -95,12 +95,12 @@ def _format_frontier_rows(rows, n_pts):
         if row.get("warm") is not None:
             warm_ms = row["warm"] / n_pts * 1000
             lines.append(
-                f"{label:<32} & {_fmt_time(row['cold']):>6} & {cold_ms:>5.1f}"
-                f" & {_fmt_time(row['warm']):>6} & {warm_ms:>5.1f} \\\\\n"
+                f"{label:<32} & {fmt_time(row['cold']):>6} & {cold_ms:>5.1f}"
+                f" & {fmt_time(row['warm']):>6} & {warm_ms:>5.1f} \\\\\n"
             )
         else:
             lines.append(
-                f"{label:<32} & {_fmt_time(row['cold']):>6} & {cold_ms:>5.1f} & \\multicolumn{{2}}{{c}}{{--}} \\\\\n"
+                f"{label:<32} & {fmt_time(row['cold']):>6} & {cold_ms:>5.1f} & \\multicolumn{{2}}{{c}}{{--}} \\\\\n"
             )
     return "".join(lines)
 
@@ -125,7 +125,7 @@ def write_table_defs(path, panels) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     chunks = []
     for panel in panels:
-        rows = _format_benchmark_rows(
+        rows = format_benchmark_rows(
             panel["results"],
             panel["ref_key"],
             panel.get("footnote_methods"),
@@ -142,5 +142,5 @@ def write_frontier_def(path, macro_name, rows, n_pts) -> None:
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = _format_frontier_rows(rows, n_pts)
+    content = format_frontier_rows(rows, n_pts)
     path.write_text(f"\\def\\{macro_name}{{%\n{content}}}\n")

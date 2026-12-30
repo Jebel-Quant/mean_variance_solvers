@@ -45,7 +45,7 @@ class Outcome:
     message: str = ""
 
 
-def _child(conn, fn):
+def run_child(conn, fn):
     """Run ``fn`` in the child and send ``(status, seconds, x, info, message)`` back."""
     try:
         t0 = time.perf_counter()
@@ -71,7 +71,7 @@ def run_limited(fn, time_limit):
     """
     ctx = mp.get_context("fork")
     recv, send = ctx.Pipe(duplex=False)
-    proc = ctx.Process(target=_child, args=(send, fn))
+    proc = ctx.Process(target=run_child, args=(send, fn))
     proc.start()
     send.close()
     if recv.poll(time_limit):
