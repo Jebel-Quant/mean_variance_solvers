@@ -15,7 +15,7 @@ from cvx.linalg import DenseOperator
 from common import baselines
 from common.baselines import (
     BaselineResult,
-    _project_simplex,
+    project_simplex,
     ones_row,
     solve_clarabel,
     solve_duchi,
@@ -107,19 +107,19 @@ def test_project_simplex_is_feasible():
     rng = np.random.default_rng(1)
     v = rng.standard_normal(50)
     for beta in (1.0, 3.5):
-        p = _project_simplex(v, beta)
+        p = project_simplex(v, beta)
         assert p.min() >= 0.0
         assert abs(p.sum() - beta) < 1e-10
 
 
 def test_project_simplex_idempotent_on_simplex():
     v = np.array([0.2, 0.3, 0.5])
-    assert np.allclose(_project_simplex(v, 1.0), v)
+    assert np.allclose(project_simplex(v, 1.0), v)
 
 
 def test_project_simplex_rejects_nonpositive_beta():
     with pytest.raises(ValueError, match="beta"):
-        _project_simplex(np.ones(3), 0.0)
+        project_simplex(np.ones(3), 0.0)
 
 
 def test_duchi_lands_on_simplex(planted_nnqp):

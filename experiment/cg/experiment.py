@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from common.util.runner import SMOKE, _fmt_time, output_dirs, print_table, run_timed, write_table_defs
+from common.util.runner import SMOKE, fmt_time, output_dirs, print_table, run_timed, write_table_defs
 
 from cg.cg import (
     CGProblem,
@@ -207,7 +207,7 @@ for dataset_name, data_file in DATASETS.items():
                 tag = "(budget)" if p == 1 else "(sleeves)"
                 label = f"{solver_label}, $p = {p}$ {tag}"
                 sleeve_lines.append(
-                    f"{label:<32} & {_fmt_time(entry['time_s']):>8} & {iters:>6} & {speedup:>6.1f}x \\\\\n"
+                    f"{label:<32} & {fmt_time(entry['time_s']):>8} & {iters:>6} & {speedup:>6.1f}x \\\\\n"
                 )
                 print(f"{solver_label:<16} {p:>3} {entry['time_s']:>9.4f} {iters:>7} {speedup:>8.1f}x")
 

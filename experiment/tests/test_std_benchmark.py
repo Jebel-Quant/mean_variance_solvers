@@ -12,7 +12,7 @@ from nncg import CG, ActiveSetSolver, Exact
 from nncg_note.baselines_bcqp import mprgp
 from nncg_note.baselines_nnls import fista, fnnls, kim_park_bpp, lbfgsb
 from nncg_note.benchmark import (
-    _child, natural_residual, performance_profile, relative_error, run_limited,
+    run_child, natural_residual, performance_profile, relative_error, run_limited,
 )
 from nncg_note.problems import (
     PDE_QPS, REGTOOLS, baart, deriv2, foxgood, gravity, journal_bearing, make_problem,
@@ -206,11 +206,11 @@ def test_child_reports_through_the_pipe():
     import multiprocessing as mp
 
     recv, send = mp.Pipe(duplex=False)
-    _child(send, lambda: (np.arange(2), {"iters": 1}))
+    run_child(send, lambda: (np.arange(2), {"iters": 1}))
     status, seconds, x, info, _ = recv.recv()
     assert status == "ok" and seconds >= 0.0 and np.allclose(x, [0, 1]) and info == {"iters": 1}
     recv, send = mp.Pipe(duplex=False)
-    _child(send, lambda: 1 / 0)
+    run_child(send, lambda: 1 / 0)
     assert recv.recv()[0] == "error"
 
 
